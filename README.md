@@ -184,21 +184,6 @@ All three programs read `data.txt` automatically from the current directory:
 
 Each program prints its index structure, query results, and disk metrics (seeks and transfers) for every query type it supports.
 
-### Suggested experiments
-
-Change the config in `dataGenerator.cpp`, rerun `./gen`, then rerun the indexes to observe how metrics change:
-
-| Experiment | `NUM_ROWS` | `CARDINALITY` | `SKEWED` | What to observe |
-|---|---|---|---|---|
-| Baseline | 50 | 10 | false | Normal behaviour across all three |
-| Low cardinality | 50 | 4 | false | Bitmap has fewer, more compact bitmaps; hash gets heavy overflow |
-| High cardinality | 50 | 50 | false | Hash/btree handle well; bitmap has many sparse bitmaps |
-| Skewed distribution | 50 | 10 | true | Hash overflow chains grow on hot keys; btree unaffected |
-| Large dataset | 500 | 10 | false | Btree height grows; hash overflow increases; bitmap scales linearly |
-| Large + skewed | 500 | 10 | true | Worst case for hash overflow chains |
-
----
-
 # Assumptions
 
 ## Hash Indexing
