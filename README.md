@@ -184,19 +184,20 @@ All three programs read `data.txt` automatically from the current directory:
 
 Each program prints its index structure, query results, and disk metrics (seeks and transfers) for every query type it supports.
 
-# Assumptions
+## Assumptions
 
-## Hash Indexing
-1. Static hashing — the number of buckets is fixed at creation time and does not resize.
-2. Overflow is handled by chaining linked overflow blocks (not open addressing).
-3. The hash function uses modulo: `hash(key) = ((key % numBuckets) + numBuckets) % numBuckets`. The double-modulo form ensures negative keys are handled correctly.
+### Hash Indexing
+* **Static hashing** — the number of buckets is fixed at creation time and does not resize.
+* **Overflow handling** — handled by chaining linked overflow blocks (not open addressing).
+* **Search behavior** — equality queries return the first matching record found in the bucket chain; they do not count total occurrences of duplicate keys.
+* **Hash function** — uses a double-modulo form: `((key % numBuckets) + numBuckets) % numBuckets` to correctly handle negative keys.
 
-## B+ Tree Indexing
-1. Duplicate keys are supported — duplicate entries are inserted in order of arrival (later duplicates appear after earlier ones in the leaf).
-2. All entries of a leaf node are assumed to be stored in the same data block.
-3. Tree order is computed from block parameters rather than hardcoded, so changing `C`, `γ`, or `η` in `main()` adjusts the tree structure automatically.
+### B+ Tree Indexing
+* **Duplicate support** — duplicate keys are stored in order of arrival, but equality search returns only the first occurrence encountered in the leaf.
+* **Block storage** — all entries of a single leaf node are assumed to reside in one data block.
+* **Dynamic structure** — tree order is computed from block parameters ($C$, $\gamma$, $\eta$) rather than being hardcoded.
 
-## Bitmap Indexing
-1. Database records are stored sequentially, so building a bitmap requires only one seek to the first record block, followed by sequential reads.
-2. RAM is assumed large enough to hold a full bitmap column in memory before it is flushed to disk in one pass.
-3. Bitmap blocks and data blocks are stored on separate partitions with independent block sizes (`bitsPerBlock` for bitmaps, `rowsPerBlock` for data).
+### Bitmap Indexing
+* **Sequential storage** — records are stored sequentially, allowing the index to be built with one seek followed by sequential reads.
+* **Memory usage** — RAM is assumed sufficient to hold a full bitmap column before flushing it to disk in a single pass.
+* **Partitioning** — bitmap blocks and data blocks are stored on separate partitions with independent block sizes (`bitsPerBlock` and `rowsPerBlock`).
