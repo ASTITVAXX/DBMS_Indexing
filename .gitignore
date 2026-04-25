@@ -1,6 +1,0 @@
-gen
-hash
-btree
-bitmap
-*.o
-data.txt
